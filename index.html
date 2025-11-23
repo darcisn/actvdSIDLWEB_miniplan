@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Definición de conceptos — Seguridad Web</title>
+  <style>
+    :root{
+      --bg:#070914;
+      --bg-2:#0b0f22;
+      --card:#0f1430cc;
+      --text:#e8ecff;
+      --muted:#a7b0d6;
+      --accent:#6cf5ff;
+      --accent-2:#9f6cff;
+      --danger:#ff4d7a;
+      --success:#3df5a8;
+      --warning:#ffd166;
+      --glow:0 0 24px rgba(108,245,255,.35);
+    }
+
+    /* Global reset and base */
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family:Inter,system-ui,Segoe UI,Roboto,Helvetica,Arial,sans-serif;
+      color:var(--text);
+      background:
+        radial-gradient(1000px 500px at 10% 10%, #09112a 0%, var(--bg) 40%, #05060d 100%),
+        linear-gradient(180deg, rgba(157,109,255,.05) 0%, rgba(109,245,255,.05) 100%);
+      overflow-x:hidden;
+    }
+
+    /* Animated gradient halo */
+    .halo{
+      position:fixed; inset:-40vmax;
+      background:conic-gradient(from 180deg at 50% 50%, #6cf5ff33, #9f6cff33, #ff4d7a22, #3df5a822, #ffd16622, #6cf5ff33);
+      filter:blur(80px);
+      animation:spin 30s linear infinite;
+      pointer-events:none; z-index:0;
+    }
+    @keyframes spin{to{transform:rotate(360deg)}}
+
+    /* Subtle starfield */
+    .stars, .stars:before, .stars:after{
+      content:""; position:fixed; inset:0; background-repeat:repeat;
+      background-image: radial-gradient(1px 1px at 30% 20%, #fff7 0, #0000 60%),
+                        radial-gradient(1px 1px at 70% 60%, #fff5 0, #0000 60%),
+                        radial-gradient(1px 1px at 40% 80%, #fff4 0, #0000 60%);
+      opacity:.15; z-index:0;
+      animation: drift 120s linear infinite;
+    }
+    .stars:before{animation-duration:160s; opacity:.12}
+    .stars:after{animation-duration:200s; opacity:.1}
+    @keyframes drift{to{transform:translateY(-6vh)}}
+
+    /* Futuristic header */
+    header{
+      position:sticky; top:0; z-index:10;
+      backdrop-filter:saturate(140%) blur(12px);
+      background:linear-gradient(180deg, #0b0f22cc 0%, #0b0f2288 100%);
+      border-bottom:1px solid #252b53;
+    }
+    .nav{
+      max-width:1100px; margin:0 auto; padding:14px 20px;
+      display:flex; align-items:center; gap:14px;
+    }
+    .brand{
+      display:flex; align-items:center; gap:10px; text-decoration:none; color:var(--text);
+    }
+    .brand .logo{
+      width:36px; height:36px; border-radius:12px;
+      display:grid; place-items:center;
+      background:radial-gradient(120% 120% at 30% 30%, #1a2046 0, #0f1430 40%, #10163a 100%);
+      box-shadow:var(--glow);
+      position:relative; overflow:hidden;
+    }
+    .brand .logo::after{
+      content:""; position:absolute; inset:-30%;
+      background:conic-gradient(#6cf5ff55, #9f6cff55, #ff4d7a55, #3df5a855, #ffd16655, #6cf5ff55);
+      filter:blur(12px); animation:spin 10s linear infinite;
+    }
+    .brand h1{
+      font-size:18px; letter-spacing:.5px; margin:0;
+    }
+
+    /* Theme toggle */
+    .toggle{
+      margin-left:auto;
+      display:flex; align-items:center; gap:8px;
+      color:var(--muted);
+    }
+    .switch{
+      width:54px; height:28px; border-radius:18px; position:relative; cursor:pointer;
+      background:#1c2347; border:1px solid #2a3263; box-shadow: inset 0 0 6px #0006;
+      transition:.25s ease;
+    }
+    .knob{
+      position:absolute; top:3px; left:3px; width:22px; height:22px; border-radius:50%;
+      background:linear-gradient(180deg,#e8ecff,#c9d2ff);
+      box-shadow:0 4px 10px #0005, 0 0 0 2px #91dfff44;
+      transition:.3s cubic-bezier(.2,.8,.2,1);
+    }
+    .switch.active{background:#24305f}
+    .switch.active .knob{left:29px; background:linear-gradient(180deg,#81f7ff,#6cf5ff); box-shadow:0 0 14px #6cf5ff88}
+
+    /* Layout */
+    main{position:relative; z-index:1}
+    .container{
+      max-width:1100px; margin:0 auto; padding:32px 20px 60px;
+    }
+
+    /* Hero */
+    .hero{
+      display:grid; grid-template-columns:1.2fr .8fr; gap:24px; align-items:center; padding:28px 0 8px;
+    }
+    .hero-card{
+      background:linear-gradient(180deg,#10163acc 0%, #0f1430cc 100%);
+      border:1px solid #2b3270;
+      border-radius:16px; padding:20px;
+      box-shadow:0 12px 40px #0007, var(--glow);
+      position:relative; overflow:hidden;
+    }
+    .hero-card::before{
+      content:""; position:absolute; inset:-20%;
+      background:radial-gradient(400px 180px at 20% 10%, #6cf5ff22, #0000 70%),
+                 radial-gradient(400px 180px at 80% 90%, #9f6cff22, #0000 70%);
+      filter:blur(20px);
+    }
+    .hero h2{margin:0 0 8px; font-size:28px}
+    .hero p{margin:0; color:var(--muted)}
+    .hero-badge{
+      display:inline-flex; align-items:center; gap:8px;
+      padding:8px 12px; border-radius:999px;
+      background:linear-gradient(90deg, #17204d, #172354);
+      border:1px solid #2e3a78;
+      font-size:13px; color:#cfe8ff; margin-bottom:12px;
+    }
+
+    /* Section cards */
+    .grid{
+      display:grid; grid-template-columns:repeat(12,1fr); gap:18px; margin-top:26px;
+    }
+    .card{
+      grid-column:span 12;
+      background:linear-gradient(180deg,#0f1430cc 0%, #0c122ccc 100%);
+      border:1px solid #2a3263; border-radius:16px;
+      padding:18px; position:relative; overflow:hidden;
+      box-shadow:0 10px 34px #0006;
+    }
+    @media (min-width:720px){
+      .card{grid-column:span 6}
+    }
+    @media (min-width:1024px){
+      .card{grid-column:span 6}
+    }
+    .card h3{margin:0 0 10px; font-size:20px}
+    .card p{margin:0; color:var(--muted); line-height:1.6}
+
+    /* Animated icons */
+    .icon{
+      width:22px; height:22px; margin-right:10px; vertical-align:middle;
+      filter:drop-shadow(0 0 6px #6cf5ff66);
+      animation:float 4s ease-in-out infinite;
+    }
+    @keyframes float{50%{transform:translateY(-3px)}}
+
+    /* Neon divider */
+    .divider{
+      height:1px; background:linear-gradient(90deg,#0000,#6cf5ff,#9f6cff,#0000);
+      opacity:.35; margin:14px 0;
+    }
+
+    /* Scroll reveal */
+    .reveal{opacity:0; transform:translateY(12px); transition:opacity .6s ease, transform .6s ease}
+    .reveal.visible{opacity:1; transform:translateY(0)}
+
+    /* Futuristic code frame lines */
+    .frame{
+      position:absolute; inset:8px; border-radius:12px; pointer-events:none;
+      border:1px dashed #32407a66; mask:linear-gradient(#000 50%, #0000 100%);
+      animation:glimmer 3s linear infinite;
+    }
+    @keyframes glimmer{50%{opacity:.6}}
+
+    /* Tag chips */
+    .chips{display:flex; flex-wrap:wrap; gap:8px; margin-top:8px}
+    .chip{
+      font-size:12px; color:#cfe8ff; border:1px solid #2e3a78;
+      padding:6px 10px; border-radius:999px;
+      background:linear-gradient(90deg,#17204d,#172354);
+    }
+
+    /* Responsive tweaks */
+    @media (max-width:820px){
+      .hero{grid-template-columns:1fr; gap:14px}
+    }
+
+    /* Light theme (toggle) */
+    body.light{
+      --bg:#f7f9ff;
+      --bg-2:#edf1ff;
+      --card:#ffffffcc;
+      --text:#0b1024;
+      --muted:#43507a;
+      --accent:#008b95;
+      --accent-2:#6d35ff;
+      --danger:#b91948;
+      --success:#0f9f64;
+      --warning:#b68400;
+      --glow:0 0 18px rgba(109,245,255,.25);
+      background:
+        radial-gradient(1000px 500px at 10% 10%, #e9ecff 0%, #f7f9ff 40%, #fbfcff 100%),
+        linear-gradient(180deg, rgba(157,109,255,.06) 0%, rgba(109,245,255,.06) 100%);
+    }
+    body.light .stars{opacity:.08}
+    body.light .brand .logo{box-shadow:none}
+    body.light .hero-card, body.light .card{
+      background:linear-gradient(180deg,#ffffff 0%, #f2f5ff 100%); border-color:#dfe6ff; box-shadow:0 10px 28px #1d27580e
+    }
+    body.light .divider{opacity:.25}
+    body.light .switch{background:#dbe4ff; border-color:#cdd9ff}
+  </style>
+</head>
+<body>
+  <!-- Ambient effects -->
+  <div class="halo" aria-hidden="true"></div>
+  <div class="stars" aria-hidden="true"></div>
+
+  <!-- Header -->
+  <header>
+    <nav class="nav">
+      <a class="brand" href="#">
+        <span class="logo" aria-hidden="true">
+          <!-- Inline neon shield icon -->
+          <svg width="20" height="20" viewBox="0 0 24 24">
+            <defs>
+              <linearGradient id="g1" x1="0" x2="1">
+                <stop offset="0" stop-color="#6cf5ff"/>
+                <stop offset="1" stop-color="#9f6cff"/>
+              </linearGradient>
+            </defs>
+            <path d="M12 2l7 3v6c0 5.25-3.75 9.75-7 11-3.25-1.25-7-5.75-7-11V5l7-3z"
+                  fill="none" stroke="url(#g1)" stroke-width="1.6"></path>
+            <path d="M8.2 10.8l2.6 2.6 4.6-4.6" fill="none" stroke="#6cf5ff" stroke-width="1.6" stroke-linecap="round"/>
+          </svg>
+        </span>
+        <h1>Definición de conceptos</h1>
+      </a>
+
+      <div class="toggle" title="Cambiar tema">
+        <span>Tema</span>
+        <div class="switch" id="themeSwitch" role="button" aria-label="Cambiar tema">
+          <div class="knob"></div>
+        </div>
+      </div>
+    </nav>
+  </header>
+
+  <main>
+    <section class="container">
+      <!-- Hero -->
+      <div class="hero">
+        <div class="hero-card reveal">
+          <div class="hero-badge">
+            <!-- Pulse radar icon -->
+            <svg class="icon" viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="2" fill="#6cf5ff"></circle>
+              <circle cx="12" cy="12" r="6" fill="none" stroke="#6cf5ff" stroke-width="1">
+                <animate attributeName="r" values="5;7;5" dur="3s" repeatCount="indefinite"/>
+                <animate attributeName="opacity" values="0.9;0.3;0.9" dur="3s" repeatCount="indefinite"/>
+              </circle>
+            </svg>
+            Seguridad web con enfoque futurista
+          </div>
+          <h2>Gestión de incidentes web</h2>
+          <p>Una guía clara y visual para entender incidentes, detección, comunicación, respuesta técnica y prevención.</p>
+          <div class="chips">
+            <span class="chip">Monitoreo</span>
+            <span class="chip">Contención</span>
+            <span class="chip">Erradicación</span>
+            <span class="chip">Recuperación</span>
+            <span class="chip">Prevención</span>
+          </div>
+          <span class="frame"></span>
+        </div>
+
+        <div class="hero-card reveal">
+          <!-- Futuristic stats block -->
+          <h3 style="margin:0 0 8px">Panel de riesgo</h3>
+          <div class="divider"></div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+            <div style="background:#0b1234; border:1px solid #27346a; border-radius:12px; padding:12px">
+              <strong style="color:#cfe8ff; display:block">Actividad sospechosa</strong>
+              <div style="font-size:28px; color:#ffd166">Alta</div>
+              <small style="color:#a7b0d6">Accesos fallidos y cambios de archivo detectados</small>
+            </div>
+            <div style="background:#0b1234; border:1px solid #27346a; border-radius:12px; padding:12px">
+              <strong style="color:#cfe8ff; display:block">Disponibilidad</strong>
+              <div style="font-size:28px; color:#3df5a8">Estable</div>
+              <small style="color:#a7b0d6">Sin congestión crítica actual</small>
+            </div>
+          </div>
+          <span class="frame"></span>
+        </div>
+      </div>
+
+      <!-- Content grid -->
+      <div class="grid">
+        <!-- Tipos de incidentes web -->
+        <article class="card reveal">
+          <h3>
+            <svg class="icon" viewBox="0 0 24 24">
+              <defs>
+                <linearGradient id="g2" x1="0" x2="1">
+                  <stop offset="0" stop-color="#ff4d7a"/>
+                  <stop offset="1" stop-color="#9f6cff"/>
+                </linearGradient>
+              </defs>
+              <path d="M3 11h18M6 6h12M4 16h16" stroke="url(#g2)" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+            </svg>
+            Tipos de incidentes web
+          </h3>
+          <div class="divider"></div>
+          <p>Un incidente web es cualquier problema de seguridad que afecta a un sitio de internet. Los tipos más comunes son los ataques donde hackers roban información como contraseñas o datos de tarjetas de crédito. Otro tipo es el malware, que son programas maliciosos que infectan el sitio para dañarlo o espiar a los visitantes. También están los ataques de denegación de servicio, que consisten en enviar tanto tráfico falso al sitio que este se colapsa y deja de funcionar para los usuarios legítimos.</p>
+          <span class="frame"></span>
+        </article>
+
+        <!-- Pasos de detección -->
+        <article class="card reveal">
+          <h3>
+            <svg class="icon" viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="9" fill="none" stroke="#6cf5ff" stroke-width="1.5"/>
+              <path d="M12 8v4l3 2" stroke="#6cf5ff" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+            </svg>
+            Pasos de detección
+          </h3>
+          <div class="divider"></div>
+          <p>La detección es el proceso de descubrir que algo malo está pasando. Esto se logra vigilando constantemente el sitio web con herramientas de monitoreo que alertan sobre actividad sospechosa. También se revisan los registros de actividad para buscar acciones extrañas, como muchos intentos de acceso fallidos o cambios en archivos que nadie debería haber modificado. A veces, los mismos usuarios reportan que el sitio se ve raro o no funciona correctamente, lo que da la primera pista de un problema.</p>
+          <span class="frame"></span>
+        </article>
+
+        <!-- Comunicación interna -->
+        <article class="card reveal">
+          <h3>
+            <svg class="icon" viewBox="0 0 24 24">
+              <path d="M4 6h16v9H13l-3 3v-3H4z" fill="none" stroke="#9f6cff" stroke-width="1.5" stroke-linejoin="round"/>
+            </svg>
+            Comunicación interna
+          </h3>
+          <div class="divider"></div>
+          <p>Cuando se detecta un problema, es crucial avisar de inmediato al equipo técnico y a los líderes de la organización. La comunicación debe ser clara y rápida para que todos sepan qué está pasando y puedan actuar. Se designa a un responsable para que centralice la información y mantenga a todo el equipo informado sobre los avances. El objetivo es coordinar los esfuerzos de todos para resolver el incidente de manera ordenada y eficiente.</p>
+          <span class="frame"></span>
+        </article>
+
+        <!-- Contención, erradicación y recuperación -->
+        <article class="card reveal">
+          <h3>
+            <svg class="icon" viewBox="0 0 24 24">
+              <path d="M6 6h12v12H6z" fill="none" stroke="#3df5a8" stroke-width="1.5"/>
+              <path d="M6 9h12M9 6v12" stroke="#3df5a8" stroke-width="1.5" stroke-linecap="round"/>
+            </svg>
+            Contención, erradicación y recuperación
+          </h3>
+          <div class="divider"></div>
+          <p>Estas son las tres fases para solucionar el problema. Primero, la contención busca aislar el incidente para evitar que se expanda, como desconectar temporalmente un servidor afectado. Luego, en la erradicación, se identifica y elimina la causa raíz del problema, por ejemplo, eliminando el código malicioso y reparando la vulnerabilidad que usaron los atacantes. Finalmente, en la recuperación, se restaura el sitio web a su funcionamiento normal con copias de seguridad limpias y se verifica que todo esté seguro antes de volver a conectarlo.</p>
+          <span class="frame"></span>
+        </article>
+
+        <!-- Recomendaciones finales -->
+        <article class="card reveal">
+          <h3>
+            <svg class="icon" viewBox="0 0 24 24">
+              <path d="M12 2v4M6 6l2.5 3M18 6l-2.5 3M4 14h16" stroke="#ffd166" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+              <circle cx="12" cy="18" r="3" fill="none" stroke="#ffd166" stroke-width="1.5"/>
+            </svg>
+            Recomendaciones finales
+          </h3>
+          <div class="divider"></div>
+          <p>Para evitar futuros incidentes, es vital mantener siempre actualizados todos los programas y sistemas del sitio web. Se deben realizar copias de seguridad de la información de manera frecuente y probar que funcionen correctamente. Es muy importante entrenar a todo el personal para que reconozca intentos de engaño como correos de phishing. Finalmente, se recomienda hacer revisiones de seguridad periódicas para encontrar y corregir puntos débiles antes de que un atacante los descubra.</p>
+          <span class="frame"></span>
+        </article>
+
+        <!-- Animated DOS showcase -->
+        <article class="card reveal" style="grid-column:span 12;">
+          <h3>
+            <svg class="icon" viewBox="0 0 24 24">
+              <path d="M3 7h18M3 12h18M3 17h18" stroke="#ff4d7a" stroke-width="1.5" stroke-linecap="round"/>
+            </svg>
+            Simulación visual de tráfico anómalo
+          </h3>
+          <div class="divider"></div>
+          <div id="traffic" style="position:relative;height:140px;border:1px dashed #2a3263;border-radius:12px;overflow:hidden;background:linear-gradient(180deg,#0a1030,#0c1438)"></div>
+          <small style="color:#a7b0d6">Los pulsos representan oleadas de solicitudes que pueden generar denegación de servicio.</small>
+          <span class="frame"></span>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // Theme toggle
+    const switchEl = document.getElementById('themeSwitch');
+    const prefersLight = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches;
+    if(prefersLight){ document.body.classList.add('light'); switchEl.classList.add('active'); }
+    switchEl.addEventListener('click', ()=>{
+      document.body.classList.toggle('light');
+      switchEl.classList.toggle('active');
+    });
+
+    // Scroll reveal
+    const revealEls = document.querySelectorAll('.reveal');
+    const io = new IntersectionObserver((entries)=>{
+      entries.forEach(e=>{
+        if(e.isIntersecting){ e.target.classList.add('visible'); io.unobserve(e.target); }
+      });
+    },{threshold:.14});
+    revealEls.forEach(el=>io.observe(el));
+
+    // Traffic animation (DoS visualization)
+    const traffic = document.getElementById('traffic');
+    const colors = ['#ff4d7a','#9f6cff','#6cf5ff'];
+    function spawnPulse(){
+      const p = document.createElement('div');
+      const size = 6 + Math.random()*10;
+      p.style.position='absolute';
+      p.style.left = (Math.random()*100) + '%';
+      p.style.bottom = '-20px';
+      p.style.width = size+'px';
+      p.style.height = size+'px';
+      p.style.borderRadius='50%';
+      p.style.boxShadow='0 0 12px '+colors[Math.floor(Math.random()*colors.length)];
+      p.style.background = colors[Math.floor(Math.random()*colors.length)];
+      traffic.appendChild(p);
+      const duration = 1600 + Math.random()*1200;
+      const xOffset = (Math.random()*60 - 30);
+      p.animate([
+        { transform:`translate(0,0) scale(1)`, opacity:.9 },
+        { transform:`translate(${xOffset}px,-120px) scale(1.8)`, opacity:.1 }
+      ],{ duration, easing:'cubic-bezier(.2,.8,.2,1)'});
+      setTimeout(()=>p.remove(), duration);
+    }
+    setInterval(()=>{ for(let i=0;i<6;i++) spawnPulse(); }, 500);
+
+    // Gentle parallax on mouse
+    const halo = document.querySelector('.halo');
+    window.addEventListener('mousemove', (e)=>{
+      const x = (e.clientX / window.innerWidth - .5) * 6;
+      const y = (e.clientY / window.innerHeight - .5) * 6;
+      halo.style.transform = `translate(${x}px, ${y}px) rotate(0deg)`;
+    });
+  </script>
+</body>
